@@ -1,4 +1,4 @@
-import{c as f,A as v}from"./screen-BF4eCYLK.js";import{a as I,R as x}from"./Geometry-KRuiSbyB.js";import{S as k}from"./Ticker-C6Ydh-CZ.js";import"./init-CIckC5L7.js";import"./ImageSource-BsPruUg7.js";import"./Cache-WXIYq4ew.js";import"./GraphicsContext-CcUlKp81.js";import"./GCManagedHash-DKzrxHj2.js";import"./getTextureBatchBindGroup-C4fJ99fv.js";import"./globalHooks-B4oadnII.js";const C=document.getElementById("app");C.innerHTML=`
+import{c as f,A as v}from"./screen-beTMr0aI.js";import{a as I,R as x}from"./Geometry-KRuiSbyB.js";import{S as k}from"./Ticker-C6Ydh-CZ.js";import"./init-CIckC5L7.js";import"./ImageSource-BsPruUg7.js";import"./Cache-WXIYq4ew.js";import"./GraphicsContext-CcUlKp81.js";import"./GCManagedHash-DKzrxHj2.js";import"./getTextureBatchBindGroup-C4fJ99fv.js";import"./globalHooks-B4oadnII.js";const C=document.getElementById("app");C.innerHTML=`
   <header>
     <h1>火爆狂飙 H5 · 资源浏览</h1>
     <p id="stats">加载中…</p>
