@@ -6,7 +6,7 @@
     <link rel="icon" href="data:," />
     <title>火爆狂飙-追击 · H5</title>
     <!-- 阶段12：图集与主脚本并行开跑（以前是 JS 跑完才开始下图集），800KB→291KB 无损 WebP -->
-    <link rel="preload" href="./assets/atlas-0.webp" as="image" fetchpriority="high" />
+    <link rel="preload" href="./assets/atlas-0-c737b9b6.webp" as="image" fetchpriority="high" />
     <style>
       /* 骨架屏：内联在 HTML 里，第一字节就可见，不再是 7 秒黑屏 */
       #boot-splash{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 80% at 50% 0%,#1b2436 0%,#0b0f16 60%,#05070b 100%);color:#e8eef7;font:600 15px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.08em;transition:opacity .28s ease}
@@ -19,9 +19,9 @@
       #boot-splash .bs-hint{font-size:12px;color:#7d8ea4;letter-spacing:.02em;max-width:80vw;text-align:center;min-height:1.2em}
       @media (prefers-reduced-motion: reduce){#boot-splash .bs-bar i{animation:none;width:100%}}
     </style>
-    <script type="module" crossorigin src="./assets/game-BKuP6RZa.js"></script>
+    <script type="module" crossorigin src="./assets/game-MetLGR1L.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/style-Bw4URLJ7.js">
-    <link rel="modulepreload" crossorigin href="./assets/tuning-C1zrPAEM.js">
+    <link rel="modulepreload" crossorigin href="./assets/tuning-DzGtOsAd.js">
     <link rel="modulepreload" crossorigin href="./assets/boot-Ct5FWWRu.js">
     <link rel="stylesheet" crossorigin href="./assets/style-DSHjLrH7.css">
   </head>
@@ -40,7 +40,7 @@
       (function () {
         var t0 = Date.now(), lastAt = t0, stage = 'html';
         var hint = document.getElementById('bs-hint');
-        window.__boot = function (s) { stage = s; lastAt = Date.now(); };
+        window.__boot = function (s) { stage = s; lastAt = Date.now(); window.__lastStage = s; };
         function retryUI(msg) {
           if (document.getElementById('boot-fallback')) return;
           var d = document.createElement('div');
@@ -63,6 +63,41 @@
           if (t > 11000 && hint) hint.textContent = '网络较慢，仍在加载…';
           if (t > 30000 && idle > 20000) { clearInterval(timer); retryUI('加载超时，请检查网络后重试'); }
         }, 1000);
+      })();
+    </script>
+    <script>
+      // 诊断浮层：只在 ?diag=1 时出现（给"我这边看着不对"的现场取信息用，正常玩家看不到）
+      // 记录：UA/DPR、启动阶段、加载失败的资源、图集解码尺寸、纹理来源尺寸 —— 用来区分"图真的糊"还是"图没到位/取错帧"
+      (function () {
+        if (!/[?&]diag=1/.test(location.search)) return;
+        var rows = [];
+        var box = document.createElement('div');
+        box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;max-height:58vh;overflow:auto;background:rgba(0,0,0,.86);color:#9fe8ff;font:11px/1.5 ui-monospace,Menlo,monospace;padding:8px 10px;white-space:pre-wrap;word-break:break-all';
+        function line(s) { rows.push(s); box.textContent = rows.join('\n'); }
+        document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(box); });
+        line('UA ' + navigator.userAgent);
+        line('DPR ' + devicePixelRatio + ' viewport ' + innerWidth + 'x' + innerHeight + ' lang ' + document.documentElement.lang);
+        line('保存语言 ' + (function () { try { return localStorage.getItem('ghbkb-lang'); } catch (e) { return 'n/a'; } })());
+        var t0 = performance.now();
+        setInterval(function () {
+          var boot = document.body.classList.contains('ready') ? 'ready' : 'booting';
+          var cv = document.querySelector('#game-mount canvas');
+          var imgs = performance.getEntriesByType('resource').filter(function (e) { return /\.(webp|png|json|js)$/.test(e.name); });
+          var bad = imgs.filter(function (e) { return e.transferSize === 0 && e.decodedBodySize === 0; });
+          box.textContent = rows.join('\n') +
+            '\n-- 状态 --' +
+            '\nboot=' + boot + ' stage=' + (window.__boot ? (window.__lastStage || '?') : '?') +
+            '\ncanvas=' + (cv ? cv.width + 'x' + cv.height + ' css ' + Math.round(cv.getBoundingClientRect().width) + 'x' + Math.round(cv.getBoundingClientRect().height) + ' dpr' + devicePixelRatio : 'none') +
+            '\n-- 资源 --' +
+            '\n请求 ' + imgs.length + ' 个，疑似失败/未解码 ' + bad.length +
+            bad.slice(0, 4).map(function (e) { return '\n  x ' + e.name.split('/').pop(); }).join('') +
+            '\n' + imgs.filter(function (e) { return /atlas/.test(e.name); }).map(function (e) {
+              return '\n' + e.name.split('/').pop() + ' ' + Math.round(e.transferSize / 1024) + 'KB ' + Math.round(e.duration) + 'ms';
+            }).join('');
+        }, 500);
+        window.addEventListener('error', function (e) {
+          line('ERR ' + (e.message || (e.target && e.target.src) || 'unknown'));
+        }, true);
       })();
     </script>
   </body>
